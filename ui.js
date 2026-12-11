@@ -18,7 +18,11 @@
   function fmtTime(ms) { return ms < 1 ? '<1ms' : Math.round(ms) + 'ms'; }
 
   function log(action, what) {
-    const at = new Date().toISOString().slice(11, 19);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    const get = function (t) { const p = parts.find(function (x) { return x.type === t; }); return p ? p.value : ''; };
+    const at = (get('hour') === '24' ? '00' : get('hour')) + ':' + get('minute') + ':' + get('second');
     state.decisions.push({ at: at, action: action, what: what });
     const li = document.createElement('li');
     li.textContent = at + ' · ' + action + ' · ' + what;
