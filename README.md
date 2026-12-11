@@ -5,6 +5,7 @@
 Early-stage founders lose hours every week turning messy notes into the small, repeatable work of running a company: meeting follow-ups, lead lists, market signals, competitor changes, first drafts. Founder Checkpoint does the mechanical part in the browser and leaves the judgment to the founder.
 
 - **Live demo:** https://qkrrkdhzdl-arch.github.io/founder-checkpoint/
+- **Screenshot:** `docs/demo-screenshot.png` (seven-line Korean note → three actions, three evidence lines each, 1 ms)
 - **Runtime cost:** zero. Deterministic mode needs no key and no network. The optional free-tier model (Google AI Studio) only rephrases a sentence the rules already found.
 - **Human checkpoint:** every proposed action must be approved, annotated or rejected. Nothing is sent anywhere — the output is a Markdown memo written by the founder.
 
