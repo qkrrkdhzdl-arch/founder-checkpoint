@@ -160,11 +160,19 @@
     return out;
   }
 
+  function nowKst() {
+    try {
+      return new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false });
+    } catch (e) {
+      return new Date().toISOString().slice(0, 16).replace('T', ' ');
+    }
+  }
+
   function memo(state) {
     const approved = state.actions.filter(function (a) { return a.state === 'approved'; });
     const rejected = state.actions.filter(function (a) { return a.state === 'rejected'; });
     const lines = [];
-    lines.push('# Founder memo — ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' (KST)');
+    lines.push('# Founder memo — ' + nowKst() + ' (KST)');
     lines.push('');
     lines.push('Source lines: ' + state.units.length + ' · Proposed: ' + state.actions.length +
       ' · Approved: ' + approved.length + ' · Rejected: ' + rejected.length);
