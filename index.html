@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founder Checkpoint — raw notes in, approved next actions out</title>
+<meta name="description" content="An AI agent for founders that turns raw notes into evidence-backed next actions, and stops at a human checkpoint before anything leaves the page.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Founder Checkpoint</h1>
+    <p class="sub">회의 메모·고객 피드백·경쟁사 메모를 붙여 넣으면, <strong>근거가 붙은 다음 행동</strong>을 제안하고 <strong>대표님 승인 지점</strong>에서 멈춥니다. 승인 전에는 아무것도 밖으로 나가지 않습니다.</p>
+    <div class="badges">
+      <span class="badge">결정론 모드 · 키 없이 동작</span>
+      <span class="badge">무료 티어 모델 선택 사용</span>
+      <span class="badge">브라우저 안에서만</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <div class="row">
+      <label for="notes"><strong>1. 원본 메모</strong> <span class="hint">회의록·통화 메모·고객 피드백을 그대로 붙여 넣으세요.</span></label>
+    </div>
+    <textarea id="notes" rows="10" spellcheck="false" placeholder="예) 12/15까지 투자자 업데이트 보내기로 함. 지난주 리드 42건 중 9건이 회신 없음 — 첫 문장이 길다는 피드백. 경쟁사 Loopnote가 월 $19 플랜을 냈다는 이야기. 다음 주 화요일 팀 회의에서 가격 결정."></textarea>
+    <div class="row between">
+      <div class="row">
+        <button id="sample" class="ghost" type="button">예시 메모 넣기</button>
+        <button id="clear" class="ghost" type="button">비우기</button>
+      </div>
+      <button id="run" class="primary" type="button">에이전트 실행</button>
+    </div>
+  </section>
+
+  <section class="panel meta" id="meta" hidden>
+    <div class="metrics">
+      <div><span class="k">원본 줄</span><span class="v" id="m-units">0</span></div>
+      <div><span class="k">요청</span><span class="v" id="m-ask">0</span></div>
+      <div><span class="k">결정</span><span class="v" id="m-decision">0</span></div>
+      <div><span class="k">위험</span><span class="v" id="m-risk">0</span></div>
+      <div><span class="k">금액</span><span class="v" id="m-money">0</span></div>
+      <div><span class="k">에이전트 처리</span><span class="v" id="m-ms">0ms</span></div>
+    </div>
+    <p class="hint" id="m-tasks"></p>
+  </section>
+
+  <section id="actions" class="stack" aria-live="polite"></section>
+
+  <section class="panel" id="memoPanel" hidden>
+    <div class="row between">
+      <strong>3. 승인된 메모</strong>
+      <div class="row">
+        <button id="copy" class="ghost" type="button">복사</button>
+        <button id="download" class="ghost" type="button">.md 저장</button>
+      </div>
+    </div>
+    <pre id="memo" class="memo"></pre>
+    <p class="hint">이 파일은 승인한 항목과 거절한 항목, 결정 로그만 담습니다. 전송 기능은 없습니다.</p>
+  </section>
+
+  <section class="panel">
+    <div class="row between">
+      <strong>선택: 무료 티어 모델로 문장 다듬기</strong>
+      <button id="keyToggle" class="ghost" type="button">열기</button>
+    </div>
+    <div id="keyBox" hidden>
+      <p class="hint">키는 이 탭의 sessionStorage에만 저장되고 저장소·서버로 전송되지 않습니다. 모델은 <strong>문장만</strong> 다듬으며, 새 행동을 만들지 않습니다. 원문과 모델 문장이 나란히 보이고, 대표님이 고릅니다.</p>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="Google AI Studio 무료 티어 API 키" autocomplete="off">
+        <select id="model">
+          <option value="gemini-2.0-flash">gemini-2.0-flash (무료 티어)</option>
+          <option value="gemini-1.5-flash">gemini-1.5-flash (무료 티어)</option>
+        </select>
+      </div>
+      <p class="hint" id="keyMsg"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <strong>결정 로그</strong>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Founder Checkpoint · AI Agents for Founders Challenge (HETIC 2026) · 런타임 유료 모델 없음 · 데이터는 브라우저를 떠나지 않습니다.</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "name": "Founder Checkpoint (workflow export)",
+  "version": "1.0",
+  "note": "Same pipeline as the web app, expressed as a portable workflow so judges can run it without the page. No paid model is used; the optional LLM node is a free-tier endpoint and only rewrites one sentence.",
+  "runtime": {
+    "engine": "any (n8n / Make / Zapier / a plain script)",
+    "models": [
+      { "provider": "Google AI Studio", "model": "gemini-2.0-flash", "plan": "free tier", "role": "optional sentence rewrite", "callsPerRun": "0-3" }
+    ],
+    "secrets": "none published; the optional key is supplied by the runner"
+  },
+  "input": {
+    "type": "text",
+    "field": "notes",
+    "description": "founder notes, meeting notes, call notes, customer feedback"
+  },
+  "steps": [
+    {
+      "id": "split",
+      "type": "code",
+      "language": "javascript",
+      "description": "split into units on newline or sentence end",
+      "code": "return { units: $input.split(/\\r?\\n|(?<=[.!?。])\\s+/).map(s => s.trim()).filter(Boolean) };"
+    },
+    {
+      "id": "tag",
+      "type": "code",
+      "language": "javascript",
+      "description": "tag each unit with request / decision / risk / commitment / money / date / person / question",
+      "rules": {
+        "ask": "해\\s*주세요|해\\s*줘|부탁|요청|need(s)?|can you|could you|please|회신|공유\\s*부탁|검토\\s*부탁",
+        "decision": "하기로|결정|확정|승인|decided|agreed|signed|approved|go\\s*ahead",
+        "risk": "문제|리스크|지연|차질|막힘|우려|실패|blocked|delay|risk|concern|churn",
+        "commitment": "약속|보내드|드리겠|하겠|송부|follow\\s*up|will\\s*send|next\\s*step|후속",
+        "money": "예산|비용|단가|매출|투자|원\\b|만원|억|USD|\\$|€|price|cost|budget|revenue|ARR|MRR",
+        "date": "\\d{4}[-./]\\d{1,2}[-./]\\d{1,2}|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|\\d{1,2}\\/\\d{1,2}|까지|마감|deadline|by\\s+\\w+|EOD|이번\\s*주|다음\\s*주",
+        "person": "[가-힣]{2,4}\\s*(님|대표|팀장|매니저|파트너|고객)|[A-Z][A-Za-z]{2,}\\s*(Inc|Ltd|Team|VC|Capital)?",
+        "question": "\\?|인가요|인지|맞나요|확인\\s*필요|how|what|whether"
+      }
+    },
+    {
+      "id": "score",
+      "type": "code",
+      "language": "javascript",
+      "description": "score the five founder tasks from tag counts",
+      "formula": {
+        "meeting": "ask*2 + decision*3 + commitment*2 + question",
+        "leads": "person*3 + ask + question",
+        "market": "money*3 + question*2 + risk",
+        "competitor": "risk*2 + money*2 + date",
+        "draft": "commitment*3 + ask*2 + date"
+      }
+    },
+    {
+      "id": "propose",
+      "type": "template",
+      "description": "top three tasks become actions; each action quotes up to three source lines",
+      "template": "task={{task}} title={{action_title}} why={{rule_explanation}} evidence={{evidence_lines}} confidence={{score/40 capped}}"
+    },
+    {
+      "id": "judgment_gate",
+      "type": "code",
+      "language": "javascript",
+      "description": "mark actions that touch money, dates or outbound commitments as founder-only decisions",
+      "code": "return { needsJudgment: task === 'market' || task === 'competitor' || counts.money > 0 || counts.commitment > 0 };"
+    },
+    {
+      "id": "optional_rephrase",
+      "type": "http",
+      "description": "optional: rewrite one why sentence with a free-tier model; output is shown next to the original and never replaces it automatically",
+      "method": "POST",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+      "body": {
+        "contents": [{ "role": "user", "parts": [{ "text": "Rewrite the following one-sentence explanation in plain Korean for a founder. Do not add facts that are not in the text. Keep it under 90 characters.\n\n{{why}}" }] }],
+        "generationConfig": { "temperature": 0.2, "maxOutputTokens": 120 }
+      }
+    },
+    {
+      "id": "checkpoint",
+      "type": "human",
+      "description": "the runner approves, rejects or annotates each action; nothing proceeds without an answer"
+    },
+    {
+      "id": "memo",
+      "type": "template",
+      "description": "Markdown memo: approved actions with evidence, rejected actions with reasons, timestamped decision log",
+      "template": "# Founder memo\n\n## Approved next actions\n{{#approved}}- {{title}} ({{effort}}분)\n  - 근거: {{evidence}}{{/approved}}\n\n## Rejected by the founder\n{{#rejected}}- {{title}} — {{note}}{{/rejected}}\n\n## Decision log\n{{#log}}- {{at}} · {{action}} · {{what}}{{/log}}"
+    }
+  ],
+  "outputs": ["founder-memo.md"],
+  "failure_cases": [
+    "cellar empty notes -> no actions, the page says so instead of inventing one",
+    "model call fails -> rule sentence stays, no rewrite shown",
+    "no evidence line found -> the card warns against approval"
+  ]
+}

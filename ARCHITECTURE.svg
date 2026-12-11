@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img" aria-label="Founder Checkpoint architecture: notes in, deterministic extractor, task scorer, action proposer, human checkpoint, memo out; optional free-tier model only rephrases one sentence">
+  <style>
+    .box { fill: #171a21; stroke: #33405a; stroke-width: 1.5; rx: 14; }
+    .box-accent { fill: #12251f; stroke: #6ee7b7; stroke-width: 2; }
+    .box-human { fill: #2a2416; stroke: #fbbf24; stroke-width: 2; }
+    .t { fill: #e6e9ef; font: 600 17px "Noto Sans KR", sans-serif; }
+    .s { fill: #98a2b3; font: 13px "Noto Sans KR", sans-serif; }
+    .mono { fill: #9ae6c9; font: 12px ui-monospace, monospace; }
+    .arrow { stroke: #56627a; stroke-width: 2; fill: none; marker-end: url(#a); }
+    .arrow-dash { stroke: #6ee7b7; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#b); }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L9,5 L0,10 z" fill="#56627a"/>
+    </marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L9,5 L0,10 z" fill="#6ee7b7"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="44" class="t" style="font-size:22px">Founder Checkpoint — architecture</text>
+  <text x="40" y="70" class="s">Browser only. Deterministic core. One human checkpoint. No server, no database, no paid runtime model.</text>
+
+  <!-- 1 ingest -->
+  <rect x="40" y="110" width="200" height="120" class="box"/>
+  <text x="60" y="142" class="t">1 · Ingest</text>
+  <text x="60" y="168" class="s">붙여넣은 메모</text>
+  <text x="60" y="190" class="s">회의록 · 통화 · 피드백</text>
+  <text x="60" y="212" class="mono">textarea · 100% local</text>
+
+  <!-- 2 extract -->
+  <rect x="280" y="110" width="210" height="120" class="box"/>
+  <text x="300" y="142" class="t">2 · Extract</text>
+  <text x="300" y="168" class="s">줄 단위 태깅</text>
+  <text x="300" y="190" class="s">요청·결정·위험·약속·금액·날짜</text>
+  <text x="300" y="212" class="mono">regex rules · no model</text>
+
+  <!-- 3 cluster -->
+  <rect x="530" y="110" width="210" height="120" class="box"/>
+  <text x="550" y="142" class="t">3 · Cluster + score</text>
+  <text x="550" y="168" class="s">5개 창업 작업 점수화</text>
+  <text x="550" y="190" class="s">회의·리드·시장·경쟁사·초안</text>
+  <text x="550" y="212" class="mono">weighted tag sum</text>
+
+  <!-- 4 propose -->
+  <rect x="780" y="110" width="300" height="120" class="box"/>
+  <text x="800" y="142" class="t">4 · Propose actions</text>
+  <text x="800" y="168" class="s">최대 3개 · 근거 줄 인용 · 신뢰도</text>
+  <text x="800" y="190" class="s">돈·일정·대외 발언은 '대표님 결정' 표시</text>
+  <text x="800" y="212" class="mono">evidence[i] kept for every claim</text>
+
+  <!-- 5 human -->
+  <rect x="780" y="290" width="300" height="140" class="box-human"/>
+  <text x="800" y="324" class="t">5 · Human checkpoint</text>
+  <text x="800" y="350" class="s">승인 / 거절 / 메모</text>
+  <text x="800" y="374" class="s">에이전트는 여기서 멈춘다</text>
+  <text x="800" y="396" class="s">결정 로그에 시각과 함께 남김</text>
+  <text x="800" y="418" class="mono">the only place a decision is made</text>
+
+  <!-- 6 memo -->
+  <rect x="280" y="290" width="450" height="140" class="box-accent"/>
+  <text x="300" y="324" class="t">6 · Memo (Markdown)</text>
+  <text x="300" y="350" class="s">승인한 행동 + 근거 줄 + 거절 사유 + 결정 로그</text>
+  <text x="300" y="374" class="s">복사 또는 .md 저장 — 전송 기능 없음</text>
+  <text x="300" y="400" class="mono">founder-memo.md · download only</text>
+
+  <!-- optional model -->
+  <rect x="40" y="290" width="200" height="140" class="box" stroke-dasharray="6 5"/>
+  <text x="60" y="322" class="t">Optional · free tier</text>
+  <text x="60" y="348" class="s">Google AI Studio</text>
+  <text x="60" y="370" class="s">문장 1개만 다시 쓰기</text>
+  <text x="60" y="392" class="s">원문과 나란히 표시</text>
+  <text x="60" y="414" class="mono">no new actions · no memo</text>
+
+  <!-- arrows -->
+  <path d="M240,170 H272" class="arrow"/>
+  <path d="M490,170 H522" class="arrow"/>
+  <path d="M740,170 H772" class="arrow"/>
+  <path d="M930,230 V282" class="arrow"/>
+  <path d="M780,360 H738" class="arrow"/>
+  <path d="M240,360 H272" class="arrow-dash"/>
+  <path d="M780,205 C640,240 300,240 240,300" class="arrow-dash" opacity="0.55"/>
+
+  <text x="40" y="486" class="s">런타임 모델: 없음(결정론) 또는 무료 티어 1개 · 유료 크레딧 0 · 저장소 없음 · API 키는 sessionStorage에만</text>
+  <text x="40" y="512" class="s">실패 시 동작: 모델 호출 실패 → 규칙 문장 유지, 근거 줄 없음 → 승인 권고 안 함, 빈 메모 → 제안 없음</text>
+</svg>
